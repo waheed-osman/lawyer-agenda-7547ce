@@ -1,0 +1,57 @@
+name: lawyer_agenda
+description: أجندة المحامي القانونية - Lawyer's Legal Agenda (offline-first)
+publish_to: 'none'
+version: 7.2.0+13
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  sqflite: ^2.3.3
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  shared_preferences: ^2.3.2
+  table_calendar: ^3.1.2
+  flutter_local_notifications: ^17.2.3
+  timezone: ^0.11.2
+  local_auth: ^2.3.0
+  crypto: ^3.0.5
+  image_picker: ^1.1.2
+  file_picker: 8.1.2
+  share_plus: ^10.0.2
+  printing: ^5.13.1
+  mobile_scanner: ^5.2.3
+  scrollable_positioned_list: ^0.3.8
+  url_launcher: ^6.3.0
+  http: ^1.2.2
+  archive: ^3.6.1
+  cryptography: ^2.7.0
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/factory/
+    - assets/quran/quran.json
+
+# يمنع أي أداة بناء من رفع timezone لإصدار لا يقبله flutter_local_notifications 17.x
+dependency_overrides:
+  timezone: 0.9.4
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#182532"
+  adaptive_icon_foreground: "assets/icon/app_icon_fg.png"
+  min_sdk_android: 21

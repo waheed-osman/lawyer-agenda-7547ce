@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مولّد تراخيص أجندة المحامي</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;max-width:760px;margin:20px auto;padding:0 12px;background:#f5f5f5}
+.c{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+textarea,input,select{width:100%;box-sizing:border-box;padding:8px;margin:4px 0 10px;font-size:15px}
+textarea{min-height:70px;direction:ltr;font-family:monospace}
+button{padding:9px 16px;font-size:15px;margin:3px;cursor:pointer}
+.w{color:#b00;font-weight:bold}
+</style></head><body>
+<h2>مولّد تراخيص أجندة المحامي</h2>
+<p class="w">اشتغل بالصفحة دي على جهازك بس (بدون إنترنت). المفتاح الخاص سرّ: متبعتوش لأي حد ولا لأي ذكاء اصطناعي ولا تصوره.</p>
+
+<div class="c"><h3>1) توليد زوج المفاتيح (مرة واحدة فقط)</h3>
+<button onclick="gen()">توليد المفاتيح</button>
+<label>المفتاح العام (ده اللي يتبعت للمطوّر ويتحط في التطبيق)</label>
+<textarea id="pub" readonly></textarea><button onclick="cp('pub')">نسخ العام</button>
+<label>المفتاح الخاص (احفظه في مكان آمن ومتبعتوش لحد)</label>
+<textarea id="priv" readonly></textarea><button onclick="cp('priv')">نسخ الخاص</button>
+</div>
+
+<div class="c"><h3>2) إصدار كود تفعيل</h3>
+<label>المفتاح الخاص</label><textarea id="pk"></textarea>
+<label>اسم المكتب</label><input id="office" value="">
+<label>عدد الأجهزة المسموح بها</label>
+<select id="dev"></select>
+<label>تاريخ انتهاء الترخيص (اتركه فاضي = بدون انتهاء)</label><input id="exp" type="date">
+<button onclick="issue()">إصدار الكود</button>
+<textarea id="code" readonly></textarea><button onclick="cp('code')">نسخ الكود</button>
+<div id="msg" class="w"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+for(let i=1;i<=10;i++){const o=document.createElement('option');o.value=i;o.textContent=i;if(i==10)o.selected=true;$('dev').appendChild(o);}
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const b64u=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+function cp(id){$(id).select();document.execCommand('copy');}
+async function gen(){
+  try{
+    const k=await crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+    $('pub').value=b64(await crypto.subtle.exportKey('raw',k.publicKey));
+    $('priv').value=b64(await crypto.subtle.exportKey('pkcs8',k.privateKey));
+    $('pk').value=$('priv').value;
+  }catch(e){alert('المتصفح لا يدعم Ed25519. استخدم Chrome حديث.\n'+e);}
+}
+async function issue(){
+  $('msg').textContent='';$('code').value='';
+  try{
+    const key=await crypto.subtle.importKey('pkcs8',unb64($('pk').value),{name:'Ed25519'},false,['sign']);
+    const day=Math.floor(Date.now()/86400000);
+    let e=0;if($('exp').value){e=Math.floor(Date.parse($('exp').value+'T00:00:00Z')/86400000);}
+    const payload={v:1,o:$('office').value.trim(),d:parseInt($('dev').value),e:e,t:day};
+    const p=b64u(new TextEncoder().encode(JSON.stringify(payload)));
+    const sig=await crypto.subtle.sign({name:'Ed25519'},key,new TextEncoder().encode(p));
+    $('code').value='LA1.'+p+'.'+b64u(sig);
+  }catch(err){$('msg').textContent='خطأ: تأكد من المفتاح الخاص. '+err;}
+}
+</script></body></html>
